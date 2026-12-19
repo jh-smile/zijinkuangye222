@@ -1,0 +1,67 @@
+{
+  "stats": [
+    { "label": "合规文档总数", "value": "12,580", "icon": "📊" },
+    { "label": "覆盖国家/地区", "value": "68", "icon": "🌍" },
+    { "label": "更新频率", "value": "实时", "icon": "⚡" },
+    { "label": "用户满意度", "value": "98.5%", "icon": "⭐" }
+  ],
+  "features": [
+    { "title": "智能文本采集", "description": "采用先进的自然语言处理技术，自动识别和采集跨境合规相关文本信息", "icon": "🤖" },
+    { "title": "多语言支持", "description": "支持中文、英文、西班牙语等多种语言的合规文档识别与翻译", "icon": "🌐" },
+    { "title": "实时更新", "description": "全球合规政策变化实时监控，确保企业第一时间获取最新信息", "icon": "🔄" },
+    { "title": "智能分析", "description": "提供合规风险评估、政策对比分析等智能化分析工具", "icon": "📈" }
+  ],
+  "updates": [
+    { "date": "2026-06-10", "title": "欧盟ESG披露新规正式生效", "category": "欧洲" },
+    { "date": "2026-06-09", "title": "澳大利亚矿业环保法规更新", "category": "大洋洲" },
+    { "date": "2026-06-08", "title": "刚果(金)采矿许可证新政策", "category": "非洲" },
+    { "date": "2026-06-07", "title": "秘鲁矿业税收政策调整", "category": "南美洲" }
+  ],
+  "companyInfo": {
+    "name": "紫金矿业集团股份有限公司",
+    "englishName": "Zijin Mining Group Co., Ltd.",
+    "founded": "1986年",
+    "headquarters": "福建省龙岩市",
+    "description": "紫金矿业是一家以金、铜、锌等金属矿产资源勘查和开发为主的大型矿业集团，是中国控制金属矿产资源最多的企业之一，位居2023年《福布斯》全球上市公司2000强第284位。公司在全国14个省（区）和海外13个国家拥有重要矿业投资项目。"
+  },
+  "milestones": [
+    { "year": "1986", "event": "紫金矿业前身上杭县矿产公司成立" },
+    { "year": "2000", "event": "完成股份制改造，成立紫金矿业集团股份有限公司" },
+    { "year": "2003", "event": "在香港H股上市（股票代码：2899）" },
+    { "year": "2008", "event": "回归A股上市（股票代码：601899）" },
+    { "year": "2012", "event": "开始大规模海外并购，开启国际化战略" },
+    { "year": "2020", "event": "位列《福布斯》全球黄金企业第3位" },
+    { "year": "2023", "event": "位列《福布斯》全球上市公司2000强第284位" }
+  ],
+  "globalPresence": [
+    { "region": "亚洲", "countries": "中国、俄罗斯、塞尔维亚、塔吉克斯坦", "projects": 15 },
+    { "region": "大洋洲", "countries": "澳大利亚、巴布亚新几内亚", "projects": 5 },
+    { "region": "南美洲", "countries": "秘鲁、哥伦比亚、圭亚那", "projects": 6 },
+    { "region": "非洲", "countries": "刚果(金)、南非", "projects": 4 },
+    { "region": "欧洲", "countries": "塞尔维亚", "projects": 3 }
+  ],
+  "values": [
+    { "title": "合规经营", "description": "严格遵守各国法律法规，建立完善的合规管理体系，确保企业可持续发展", "icon": "⚖️" },
+    { "title": "绿色发展", "description": "坚持生态优先、绿色发展理念，积极履行环境保护责任", "icon": "🌱" },
+    { "title": "创新驱动", "description": "以科技创新为核心驱动力，不断提升资源开发利用效率", "icon": "💡" },
+    { "title": "合作共赢", "description": "与各利益相关方建立良好合作关系，实现共同发展", "icon": "🤝" }
+  ],
+  "team": [
+    { "name": "合规管理团队", "members": 50, "description": "负责全球合规政策研究和合规体系建设" },
+    { "name": "法务团队", "members": 30, "description": "提供法律支持和风险防控服务" },
+    { "name": "技术团队", "members": 25, "description": "负责平台开发和维护" },
+    { "name": "运营团队", "members": 20, "description": "负责文档采集、审核和发布" }
+  ],
+  "contactInfo": [
+    { "icon": "📍", "title": "公司地址", "content": "福建省龙岩市上杭县紫金大道1号", "detail": "紫金矿业集团总部" },
+    { "icon": "📞", "title": "联系电话", "content": "+86 597-3833108", "detail": "工作日 9:00-18:00" },
+    { "icon": "📧", "title": "电子邮箱", "content": "compliance@zijinmining.com", "detail": "合规咨询专用邮箱" },
+    { "icon": "🌐", "title": "官方网站", "content": "www.zijinmining.com", "detail": "了解更多企业信息" }
+  ],
+  "faqList": [
+    { "question": "如何获取特定国家的合规文档？", "answer": "您可以在文档展示页面使用国家筛选功能，选择您感兴趣的国家，系统会自动展示相关合规文档。" },
+    { "question": "文档采集后多久可以发布？", "answer": "提交的文档将在24小时内完成审核，审核通过后即可在平台展示。" },
+    { "question": "是否提供合规培训服务？", "answer": "是的，我们提供线上和线下的合规培训服务，详情请联系我们的合规团队。" },
+    { "question": "如何订阅合规信息更新？", "answer": "您可以在个人中心设置订阅偏好，我们会定期推送最新的合规信息到您的邮箱。" }
+  ]
+}

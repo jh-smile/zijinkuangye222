@@ -1,0 +1,18 @@
+{
+  "name": "zijinkuangye-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "紫金矿业跨境合规文本采集平台 - 后端服务",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.27.0"
+  }
+}

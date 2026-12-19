@@ -1,0 +1,44 @@
+[
+  {
+    "id": 2,
+    "documentTitle": "1",
+    "documentType": "法律法规",
+    "country": "中国",
+    "language": "中文",
+    "source": "2222",
+    "publishDate": "2026-12-15",
+    "effectiveDate": "2026-12-15",
+    "keywords": [
+      "5445"
+    ],
+    "description": "",
+    "fileName": "第2组姜贺.docx",
+    "filePath": "uploads/submission-2.docx",
+    "status": "approved",
+    "reviewComment": "",
+    "submittedBy": "aaa",
+    "submittedAt": "2026-12-15T08:51:49.864Z",
+    "reviewedAt": "2026-12-15T08:53:54.494Z",
+    "publishedDocId": 11
+  },
+  {
+    "id": 1,
+    "documentTitle": "1",
+    "documentType": "法律法规",
+    "country": "中国",
+    "language": "中文",
+    "source": "2222",
+    "publishDate": "2026-12-15",
+    "effectiveDate": "2026-12-15",
+    "keywords": [
+      "5445"
+    ],
+    "description": "sdffsdfsdfsd",
+    "fileName": "第2组姜贺.docx",
+    "status": "rejected",
+    "reviewComment": "",
+    "submittedBy": "aaa",
+    "submittedAt": "2026-12-15T08:16:17.190Z",
+    "reviewedAt": "2026-12-15T08:52:36.368Z"
+  }
+]

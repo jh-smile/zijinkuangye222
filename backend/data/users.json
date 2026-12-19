@@ -1,0 +1,23 @@
+[
+  {
+    "username": "admin",
+    "password": "123456",
+    "name": "平台管理员",
+    "role": "admin",
+    "createdAt": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "username": "test",
+    "password": "test123",
+    "name": "测试游客",
+    "role": "guest",
+    "createdAt": "2026-12-15T00:00:00.000Z"
+  },
+  {
+    "username": "aaa",
+    "password": "123456",
+    "name": "ggg",
+    "role": "guest",
+    "createdAt": "2026-12-15T08:15:24.915Z"
+  }
+]
