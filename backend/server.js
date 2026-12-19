@@ -50,15 +50,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ code: 500, message: err.message || 'Internal Server Error' })
 })
 
-// 先初始化数据库（建表 + 默认管理员），再启动服务
+// 先监听端口，保证 Railway 边缘代理能立刻探测到 Web 服务并挂载路由
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[backend] 服务已启动，端口：${PORT}`)
+  console.log(`[backend] 允许跨域来源：${FRONTEND_ORIGIN}`)
+})
+
+// 端口开放后再异步初始化数据库（建表 + 默认管理员），不阻塞端口监听
 initDatabase()
-  .then(() => {
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`[backend] 服务已启动，端口：${PORT}`)
-      console.log(`[backend] 允许跨域来源：${FRONTEND_ORIGIN}`)
-    })
-  })
-  .catch((err) => {
-    console.error('[db] 数据库连接失败：', err)
-    process.exit(1)
-  })
+  .then(() => console.log('[db] 数据库初始化完成'))
+  .catch((err) => console.error('[db] 数据库连接失败：', err))
