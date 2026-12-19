@@ -3,7 +3,7 @@ import { message } from 'antd'
 
 // axios 实例：线上直连后端公网地址
 const request = axios.create({
-  baseURL: 'https://zijinkuanye222-production-c7ff4774.up.railway.app/api',
+  baseURL: 'https://zijinkuanyehouduan.up.railway.app/api',
   timeout: 15000,
   withCredentials: true
 })
@@ -83,8 +83,8 @@ export const updateMessageStatus = (id, status) => request.post(`/content/messag
 export const deleteDocument = (id) => request.delete(`/content/documents/${id}`)
 
 // 附件地址：审核附件需携带 token，文档附件公开
-export const submissionFileUrl = (id) => `https://zijinkuanye222-production-c7ff4774.up.railway.app/api/content/submissions/${id}/file?token=${encodeURIComponent(localStorage.getItem('zj_token') || '')}`
-export const documentFileUrl = (id) => `https://zijinkuanye222-production-c7ff4774.up.railway.app/api/content/documents/${id}/file`
+export const submissionFileUrl = (id) => `https://zijinkuanyehouduan.up.railway.app/api/content/submissions/${id}/file?token=${encodeURIComponent(localStorage.getItem('zj_token') || '')}`
+export const documentFileUrl = (id) => `https://zijinkuanyehouduan.up.railway.app/api/content/documents/${id}/file`
 
 // 联系留言提交
 export const submitContact = (data) => request.post('/content/contact', data)
