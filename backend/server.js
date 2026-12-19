@@ -3,6 +3,7 @@ import cors from 'cors'
 import healthRouter from './routes/health.js'
 import authRouter, { loginHandler } from './routes/auth.js'
 import contentRouter from './routes/content.js'
+import { initDatabase } from './db.js'
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -49,7 +50,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ code: 500, message: err.message || 'Internal Server Error' })
 })
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[backend] 服务已启动，端口：${PORT}`)
-  console.log(`[backend] 允许跨域来源：${FRONTEND_ORIGIN}`)
-})
+// 先初始化数据库（建表 + 默认管理员），再启动服务
+initDatabase()
+  .then(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`[backend] 服务已启动，端口：${PORT}`)
+      console.log(`[backend] 允许跨域来源：${FRONTEND_ORIGIN}`)
+    })
+  })
+  .catch((err) => {
+    console.error('[db] 数据库连接失败：', err)
+    process.exit(1)
+  })

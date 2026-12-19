@@ -1,16 +1,9 @@
 import { Router } from 'express'
-import { existsSync, readFileSync, writeFileSync } from 'fs'
-import { fileURLToPath } from 'url'
-import { dirname, join } from 'path'
 import jwt from 'jsonwebtoken'
+import { query } from '../db.js'
 
 const router = Router()
 const SECRET = process.env.JWT_SECRET || 'zijin-mining-secret-key'
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const usersFile = join(__dirname, '..', 'data', 'users.json')
-
-const readUsers = () => (existsSync(usersFile) ? JSON.parse(readFileSync(usersFile, 'utf-8')) : [])
-const saveUsers = (users) => writeFileSync(usersFile, `${JSON.stringify(users, null, 2)}\n`, 'utf-8')
 
 const signToken = (user) => jwt.sign({ username: user.username, role: user.role }, SECRET, { expiresIn: '7d' })
 const publicUser = (user) => ({ username: user.username, name: user.name, role: user.role })
@@ -50,14 +43,16 @@ export const requireAdmin = (req, res, next) => {
 }
 
 // 登录：按入口区分角色，管理员入口不允许游客账号登录
-export const loginHandler = (req, res) => {
+export const loginHandler = async (req, res) => {
   const { username, password, role } = req.body || {}
   if (!username || !password) {
     return res.status(400).json({ code: 400, message: '用户名和密码不能为空' })
   }
 
-  const user = readUsers().find((item) => item.username === username && item.password === password)
-  if (!user) {
+  const [rows] = await query('SELECT * FROM users WHERE username = ?', [username])
+  const user = rows[0]
+
+  if (!user || user.password !== password) {
     return res.status(401).json({ code: 401, message: '用户名或密码错误' })
   }
 
@@ -76,7 +71,7 @@ export const loginHandler = (req, res) => {
 }
 
 // 游客注册：注册后自动登录
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
   const { username, password, name } = req.body || {}
   const account = String(username || '').trim()
   const nickname = String(name || '').trim() || account
@@ -88,21 +83,17 @@ router.post('/register', (req, res) => {
     return res.status(400).json({ code: 400, message: '密码至少 6 位' })
   }
 
-  const users = readUsers()
-  if (users.some((item) => item.username.toLowerCase() === account.toLowerCase())) {
+  const [exist] = await query('SELECT id FROM users WHERE LOWER(username) = LOWER(?)', [account])
+  if (exist[0]) {
     return res.status(400).json({ code: 400, message: '该用户名已被注册' })
   }
 
-  const user = {
-    username: account,
-    password: String(password),
-    name: nickname,
-    role: 'guest',
-    createdAt: new Date().toISOString()
-  }
-  users.push(user)
-  saveUsers(users)
+  await query(
+    'INSERT INTO users (username, password, name, role) VALUES (?, ?, ?, ?)',
+    [account, String(password), nickname, 'guest']
+  )
 
+  const user = { username: account, password: String(password), name: nickname, role: 'guest' }
   res.json({
     code: 0,
     message: '注册成功',
@@ -111,11 +102,12 @@ router.post('/register', (req, res) => {
 })
 
 // 当前登录用户
-router.get('/me', attachUser, (req, res) => {
+router.get('/me', attachUser, async (req, res) => {
   if (!req.user) {
     return res.status(401).json({ code: 401, message: '未登录' })
   }
-  const user = readUsers().find((item) => item.username === req.user.username)
+  const [rows] = await query('SELECT * FROM users WHERE username = ?', [req.user.username])
+  const user = rows[0]
   if (!user) {
     return res.status(401).json({ code: 401, message: '账号不存在' })
   }
