@@ -1,9 +1,15 @@
 import { Router } from 'express'
 import jwt from 'jsonwebtoken'
+import { randomBytes } from 'node:crypto'
 import { query } from '../db.js'
 
 const router = Router()
-const SECRET = process.env.JWT_SECRET || 'zijin-mining-secret-key'
+const SECRET = process.env.JWT_SECRET || randomBytes(48).toString('hex')
+if (!process.env.JWT_SECRET) {
+  console.warn('[auth] 未配置 JWT_SECRET，已生成本次运行专用密钥；服务重启后需重新登录')
+}
+
+const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
 
 const signToken = (user) => jwt.sign({ username: user.username, role: user.role }, SECRET, { expiresIn: '7d' })
 const publicUser = (user) => ({ username: user.username, name: user.name, role: user.role })
@@ -22,11 +28,11 @@ export const attachUser = (req, res, next) => {
   next()
 }
 
-// 管理员校验：审核、留言管理等接口必须携带管理员 token（文件预览支持 query token）
+// 管理员校验：审核、留言管理等接口必须通过 Authorization 请求头携带管理员 token
 export const requireAdmin = (req, res, next) => {
   const header = req.headers.authorization || ''
   const headerToken = header.startsWith('Bearer ') ? header.slice(7) : ''
-  const token = headerToken || req.query.token || ''
+  const token = headerToken
   if (!token) {
     return res.status(401).json({ code: 401, message: '请先登录管理员账号' })
   }
@@ -43,7 +49,7 @@ export const requireAdmin = (req, res, next) => {
 }
 
 // 登录：按入口区分角色，管理员入口不允许游客账号登录
-export const loginHandler = async (req, res) => {
+export const loginHandler = asyncHandler(async (req, res) => {
   const { username, password, role } = req.body || {}
   if (!username || !password) {
     return res.status(400).json({ code: 400, message: '用户名和密码不能为空' })
@@ -68,10 +74,10 @@ export const loginHandler = async (req, res) => {
     message: '登录成功',
     data: { token: signToken(user), user: publicUser(user) }
   })
-}
+})
 
 // 游客注册：注册后自动登录
-router.post('/register', async (req, res) => {
+router.post('/register', asyncHandler(async (req, res) => {
   const { username, password, name } = req.body || {}
   const account = String(username || '').trim()
   const nickname = String(name || '').trim() || account
@@ -99,10 +105,10 @@ router.post('/register', async (req, res) => {
     message: '注册成功',
     data: { token: signToken(user), user: publicUser(user) }
   })
-})
+}))
 
 // 当前登录用户
-router.get('/me', attachUser, async (req, res) => {
+router.get('/me', attachUser, asyncHandler(async (req, res) => {
   if (!req.user) {
     return res.status(401).json({ code: 401, message: '未登录' })
   }
@@ -112,7 +118,7 @@ router.get('/me', attachUser, async (req, res) => {
     return res.status(401).json({ code: 401, message: '账号不存在' })
   }
   res.json({ code: 0, data: publicUser(user) })
-})
+}))
 
 router.post('/login', loginHandler)
 

@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise'
+import { readFile } from 'node:fs/promises'
 
 // 数据库连接池：读取 Railway 注入的环境变量
 const pool = mysql.createPool({
@@ -14,6 +15,33 @@ const pool = mysql.createPool({
 
 // 统一查询方法，返回 [rows, fields]
 export const query = (sql, params = []) => pool.execute(sql, params)
+
+// 新数据库首次启动时导入仓库自带的示例文档，已有文档时不重复写入
+async function seedDocuments() {
+  const [rows] = await query('SELECT COUNT(*) AS cnt FROM documents')
+  if (Number(rows[0].cnt) > 0) return
+
+  const documents = JSON.parse(await readFile(new URL('./data/documents.json', import.meta.url), 'utf-8'))
+  for (const doc of documents) {
+    await query(
+      `INSERT INTO documents (title, type, country, language, publishDate, effectiveDate, source, keywords, summary, fileName)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        doc.title || '',
+        doc.type || '',
+        doc.country || '',
+        doc.language || '',
+        doc.publishDate || '',
+        doc.effectiveDate || '',
+        doc.source || '',
+        JSON.stringify(Array.isArray(doc.keywords) ? doc.keywords : []),
+        doc.summary || '',
+        doc.fileName || ''
+      ]
+    )
+  }
+  console.log(`[db] 已导入 ${documents.length} 条初始文档`)
+}
 
 // 启动时自动建表 + 初始化默认管理员账号
 export async function initDatabase() {
@@ -86,6 +114,12 @@ export async function initDatabase() {
       'INSERT INTO users (username, password, name, role) VALUES (?, ?, ?, ?)',
       ['admin', '123456', '平台管理员', 'admin']
     )
+  }
+
+  try {
+    await seedDocuments()
+  } catch (err) {
+    console.error('[db] 初始文档导入失败：', err)
   }
 
   console.log('[db] 数据库初始化完成')

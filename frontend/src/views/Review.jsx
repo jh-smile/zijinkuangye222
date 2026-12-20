@@ -5,7 +5,7 @@ import {
   GlobalOutlined, PaperClipOutlined, ReloadOutlined, SendOutlined, TranslationOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import { getSubmissions, reviewSubmission, submissionFileUrl } from '../api'
+import { getSubmissionFile, getSubmissions, reviewSubmission } from '../api'
 
 const statusMeta = {
   pending: { label: '待审核', className: 'pending' },
@@ -29,6 +29,7 @@ export default function Review() {
   const [rejecting, setRejecting] = useState(null)
   const [rejectComment, setRejectComment] = useState('')
   const [acting, setActing] = useState(false)
+  const [downloadingId, setDownloadingId] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -72,6 +73,25 @@ export default function Review() {
       // 错误提示由请求拦截器统一处理
     } finally {
       setActing(false)
+    }
+  }
+
+  const downloadAttachment = async (item) => {
+    setDownloadingId(item.id)
+    try {
+      const blob = await getSubmissionFile(item.id)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = item.fileName || `附件-${item.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      // 错误提示由请求拦截器统一处理
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -136,19 +156,17 @@ export default function Review() {
                       <div className="submission-extra">
                         <span>提交人：{item.submittedBy || '游客'}</span>
                         {item.source && <span>来源：{item.source}</span>}
-                        {item.fileName && (
-                          item.filePath ? (
-                            <a
-                              className="attachment-link"
-                              href={submissionFileUrl(item.id)}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <PaperClipOutlined /> {item.fileName}
-                            </a>
-                          ) : (
-                            <span><PaperClipOutlined /> {item.fileName}（该记录未上传文件）</span>
-                          )
+                        {item.hasFile ? (
+                          <button
+                            type="button"
+                            className="attachment-link"
+                            onClick={() => downloadAttachment(item)}
+                            disabled={downloadingId === item.id}
+                          >
+                            <PaperClipOutlined /> {downloadingId === item.id ? '正在下载…' : (item.fileName || '下载附件')}
+                          </button>
+                        ) : item.fileName && (
+                          <span><PaperClipOutlined /> {item.fileName}（该记录未上传文件）</span>
                         )}
                         {item.publishDate && <span>发布日期：{item.publishDate}</span>}
                         {item.effectiveDate && <span>生效日期：{item.effectiveDate}</span>}

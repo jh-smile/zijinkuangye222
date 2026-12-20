@@ -1,9 +1,15 @@
 import axios from 'axios'
 import { message } from 'antd'
 
-// axios 实例：线上直连后端公网地址
+// 后端地址集中配置：优先读取环境变量，本地开发走 Vite 代理，线上使用 Railway 后端
+const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+const API_BASE_URL = (
+  configuredBaseUrl ||
+  (import.meta.env.DEV ? '/api' : 'https://zijinkuangyehouduan.up.railway.app/api')
+).replace(/\/+$/, '')
+
 const request = axios.create({
-  baseURL: 'https://zijinkuanyehouduan.up.railway.app/api',
+  baseURL: API_BASE_URL,
   timeout: 15000,
   withCredentials: true
 })
@@ -31,8 +37,18 @@ request.interceptors.response.use(
     }
     return res
   },
-  (error) => {
-    const msg = error.response?.data?.message || error.message || '网络异常，请稍后重试'
+  async (error) => {
+    let serverMessage = error.response?.data?.message
+    const payload = error.response?.data
+    // 附件接口使用 blob 响应，失败时需从 blob 中读取后端的错误信息
+    if (!serverMessage && typeof Blob !== 'undefined' && payload instanceof Blob && payload.type.includes('application/json')) {
+      try {
+        serverMessage = JSON.parse(await payload.text()).message
+      } catch {
+        // 无法解析时使用下面的通用错误信息
+      }
+    }
+    const msg = serverMessage || error.message || '网络异常，请稍后重试'
     message.error(msg)
     return Promise.reject(error)
   }
@@ -82,9 +98,11 @@ export const updateMessageStatus = (id, status) => request.post(`/content/messag
 // 删除文档（管理员）
 export const deleteDocument = (id) => request.delete(`/content/documents/${id}`)
 
-// 附件地址：审核附件需携带 token，文档附件公开
-export const submissionFileUrl = (id) => `https://zijinkuanyehouduan.up.railway.app/api/content/submissions/${id}/file?token=${encodeURIComponent(localStorage.getItem('zj_token') || '')}`
-export const documentFileUrl = (id) => `https://zijinkuanyehouduan.up.railway.app/api/content/documents/${id}/file`
+// 审核附件通过请求头携带 token 下载，避免把登录凭证拼接到 URL 中
+export const getSubmissionFile = (id) => request.get(`/content/submissions/${id}/file`, { responseType: 'blob' })
+
+// 文档附件公开
+export const documentFileUrl = (id) => `${API_BASE_URL}/content/documents/${id}/file`
 
 // 联系留言提交
 export const submitContact = (data) => request.post('/content/contact', data)

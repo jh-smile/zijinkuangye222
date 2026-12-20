@@ -70,7 +70,7 @@ const mapSubmission = (row) => ({
   keywords: parseKeywords(row.keywords),
   description: row.description,
   fileName: row.fileName,
-  fileData: row.fileData,
+  hasFile: Boolean(row.fileData),
   status: row.status,
   reviewComment: row.reviewComment,
   submittedBy: row.submittedBy,
@@ -91,7 +91,7 @@ const mapDocument = (row) => ({
   keywords: parseKeywords(row.keywords),
   summary: row.summary,
   fileName: row.fileName,
-  fileData: row.fileData
+  hasFile: Boolean(row.fileData)
 })
 
 const mapMessage = (row) => ({
@@ -235,7 +235,7 @@ router.get('/submissions', requireAdmin, asyncHandler(async (req, res) => {
   res.json({ code: 0, data: list, total: list.length })
 }))
 
-// 审核附件下载：管理员可通过 header token 或 query token 访问
+// 审核附件下载：管理员通过 Authorization 请求头访问
 router.get('/submissions/:id/file', requireAdmin, asyncHandler(async (req, res) => {
   const [rows] = await query('SELECT * FROM submissions WHERE id = ?', [req.params.id])
   const submission = rows[0]
